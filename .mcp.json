@@ -3,10 +3,6 @@
     "blender": {
       "command": "uvx",
       "args": ["mcp-for-blender"]
-    },
-    "Roblox_Studio": {
-      "command": "cmd.exe",
-      "args": ["/c", "${LOCALAPPDATA}\\Roblox\\mcp.bat"]
     }
   }
 }

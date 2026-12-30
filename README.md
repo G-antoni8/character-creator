@@ -1,46 +1,60 @@
-# Criador de personagens 3D para Roblox (com Claude)
+# 3D Character & Object Creator for Roblox (with Claude)
 
-Você manda a imagem de um personagem; o Claude gera o modelo 3D no Blender, separa em peças coloridas e entrega o FBX para o Roblox Studio.
+Turn a picture into a Roblox-ready 3D model. You show Claude an image of a character or object, and it builds the model in Blender, splits it into colored parts, and exports an FBX you can import into Roblox Studio.
 
-**Como funciona:** o Hunyuan3D-2 (IA que roda no seu computador) cria a forma básica; o Claude limpa, separa as peças, arruma a malha e exporta um FBX. Créditos no fim da página.
+Works with any art style: realistic, cartoon, anime, low poly, voxel and more.
 
-## O que precisa
+## What you need
 
-- Windows e placa de vídeo NVIDIA.
-- Conta Claude com acesso ao [Claude Code](https://claude.com/claude-code).
+- Windows with an NVIDIA graphics card
+- [Claude Code](https://claude.com/claude-code) (needs a Claude account)
 
-## Configuração testada
+Everything else is installed for you in the next step.
 
-| Item | Versão que funciona |
-|---|---|
-| Placa de vídeo | RTX 3060 Laptop |
-| Blender | 5.3 |
-| Python | 3.12 |
-| uv | 0.14.0 |
-| mcp-for-blender | 2.7.0 |
-| Hunyuan3D-2 WinPortable | v3.3 (PyTorch 2.7.1, CUDA 12.8) |
-| Modelo de IA | Hunyuan3D-2mini (mini-turbo) |
+## 1. Install (once)
 
-## Instalação
+Open Claude Code in an empty folder and paste this:
 
-**Jeito fácil:** instale o [Claude Code](https://claude.com/claude-code), abra-o numa pasta vazia e cole:
+> Install what is in this repository on my computer, following the README: https://github.com/G-antoni8/criador-de-personagens
 
-> Instale o que está neste repositório no meu computador, seguindo o README: https://github.com/G-antoni8/criador-de-personagens
+Claude downloads the project and sets everything up. A few clicks stay yours (accepting installers, connecting Blender). When it finishes, **open that folder in Claude Code**. That is where you will work from now on.
 
-O Claude baixa o repositório, confere o que você já tem e pede seu OK antes de baixar ou instalar. Alguns cliques continuam sendo seus.
+Prefer to do it by hand? The steps are further down this page, under "Manual install".
 
-**Para o Claude, quando pedirem para instalar a partir do link:** baixe o repositório para a pasta atual (`git clone`; sem Git, use o Download ZIP), leia o `CLAUDE.md` baixado e siga a seção "Instalação" dele. No fim, diga à pessoa para abrir essa pasta no Claude Code para criar os personagens.
+**For Claude, when asked to install from the link:** clone the repository into the current folder (`git clone`; without Git, use Download ZIP), read the downloaded `CLAUDE.md`, and follow its "Install" section. When done, tell the person to open that folder in Claude Code.
 
-**Jeito manual:**
+## 2. Make a model (every time)
 
-### 1. Programas
-- [Blender](https://www.blender.org/download/) 4.2 ou mais novo
+Each model takes three steps: a concept image, a multi-angle sheet, then the 3D model.
+
+**Step 1: Make a concept image.**
+Use any image generator and create one picture of your character or object, looking the way you imagine it.
+
+**Step 2: Turn it into a multi-angle sheet.**
+Claude needs to see the subject from several sides. In Claude Code, ask for the base prompt:
+
+> Give me the character prompt
+
+(or *"Give me the object prompt"*). Claude asks which style you want, then hands you a prompt to copy. Go back to your image generator, paste that prompt **together with your concept image**, and generate. You get one wide image showing the same character or object from the front, back, sides and more.
+
+**Step 3: Let Claude build it.**
+Open Blender and connect it: press **N**, open the **MCP for Blender** tab, click **Connect to Claude**. Then paste the multi-angle image into the Claude Code chat. Claude creates the 3D model in Blender and shows you check renders before exporting anything.
+
+Want a better look in Blender? Add a note in the same message as the image, for example: *"Make it clean and bright, keep the colors flat."*
+
+Shortcut: you can also start the skill directly with `/blender-creature`.
+
+<details>
+<summary>Manual install (only if you do not want Claude to do it)</summary>
+
+### 1. Programs
+- [Blender](https://www.blender.org/download/) 4.2 or newer
 - [Python](https://www.python.org/downloads/)
 - [Git](https://git-scm.com/download/win)
 - [7-Zip](https://www.7-zip.org/)
-- [Roblox Studio](https://create.roblox.com/) (só para importar o modelo)
+- [Roblox Studio](https://create.roblox.com/) (only to import the finished model)
 
-No PowerShell:
+In PowerShell:
 
 ```powershell
 winget install --id=astral-sh.uv -e
@@ -49,11 +63,11 @@ winget install --id=astral-sh.uv -e
 py -m pip install pillow
 ```
 
-### 2. Baixar este repositório
-Botão **Code → Download ZIP** (ou `git clone`). Guarde numa pasta fácil, como `Documentos\personagens`.
+### 2. Download this repository
+**Code → Download ZIP** (or `git clone`). Keep it in an easy folder, such as `Documents\characters`.
 
-### 3. Instalar a skill
-No PowerShell, dentro da pasta do repositório:
+### 3. Install the skill
+In PowerShell, inside the repository folder:
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.claude\skills"
@@ -62,79 +76,66 @@ New-Item -ItemType Directory -Force "$HOME\.claude\skills"
 Copy-Item -Recurse -Force ".\skill\blender-creature" "$HOME\.claude\skills\"
 ```
 
-### 4. Hunyuan3D-2 (transforma a imagem em 3D)
-Projeto oficial: [Tencent/Hunyuan3D-2](https://github.com/Tencent/Hunyuan3D-2). **Não instale o oficial**: a skill precisa do pacote pronto para Windows, [Hunyuan3D-2 WinPortable](https://github.com/YanWenKun/Hunyuan3D-2-WinPortable), versão [v3.3](https://github.com/YanWenKun/Hunyuan3D-2-WinPortable/releases/tag/v3.3).
+### 4. Hunyuan3D-2 (turns the image into 3D)
+Use the ready-made Windows package, [Hunyuan3D-2 WinPortable](https://github.com/YanWenKun/Hunyuan3D-2-WinPortable), version [v3.3](https://github.com/YanWenKun/Hunyuan3D-2-WinPortable/releases/tag/v3.3) (not the official repository).
 
-1. Baixe os dois arquivos para a mesma pasta: [parte 1](https://github.com/YanWenKun/Hunyuan3D-2-WinPortable/releases/download/v3.3/Hunyuan3D2_WinPortable.7z.001) e [parte 2](https://github.com/YanWenKun/Hunyuan3D-2-WinPortable/releases/download/v3.3/Hunyuan3D2_WinPortable.7z.002).
-2. Abra o `.001` com o 7-Zip e extraia de modo que a pasta fique em `C:\AI\Hunyuan3D2_WinPortable`.
-3. Diga ao sistema onde ele está e **reinicie o Claude** depois:
+1. Download both files into the same folder: [part 1](https://github.com/YanWenKun/Hunyuan3D-2-WinPortable/releases/download/v3.3/Hunyuan3D2_WinPortable.7z.001) and [part 2](https://github.com/YanWenKun/Hunyuan3D-2-WinPortable/releases/download/v3.3/Hunyuan3D2_WinPortable.7z.002).
+2. Open the `.001` with 7-Zip and extract so the folder ends up at `C:\AI\Hunyuan3D2_WinPortable`.
+3. Tell Windows where it is, then **restart Claude**:
 
 ```powershell
 setx HY3D_ROOT "C:\AI\Hunyuan3D2_WinPortable"
 ```
 
-4. Baixe o modelo de IA (dentro da pasta deste repositório):
+4. Download the AI model (from this repository's folder):
 
 ```powershell
-& "C:\AI\Hunyuan3D2_WinPortable\python_standalone\python.exe" -s scripts\baixar_pesos.py "C:\AI\Hunyuan3D2_WinPortable"
+& "C:\AI\Hunyuan3D2_WinPortable\python_standalone\python.exe" -s scripts\download_weights.py "C:\AI\Hunyuan3D2_WinPortable"
 ```
 
-Leia a licença do [Hunyuan3D-2mini](https://huggingface.co/tencent/Hunyuan3D-2mini) antes de usar em jogo que ganha dinheiro.
-
-### 5. Ligar o Claude ao Blender
-Projeto: [mcp-for-blender](https://github.com/ahujasid/mcp-for-blender). Com o Blender fechado:
+### 5. Connect Claude to Blender
+With Blender closed:
 
 ```powershell
 uvx mcp-for-blender setup
 ```
 
-Este repositório já traz o arquivo `.mcp.json` com a ligação ao Blender e ao Roblox Studio. Ao abrir a pasta no Claude Code, aceite quando ele perguntar.
+This repository's `.mcp.json` already contains the Blender connection. When you open the folder in Claude Code, accept the prompt. Fully close Claude (also in the system tray) and open it again. In Blender: press **N** → **MCP for Blender** tab → **Connect to Claude**.
 
-Feche o Claude por completo (inclusive na bandeja do relógio) e abra de novo. No Blender: tecla **N** → aba **MCP for Blender** → **Connect to Claude**.
+### 6. Roblox Studio (optional)
+Only if you want Claude to import and paint the model in Studio: in Studio, Assistant → **…** → Manage MCP Servers → **Enable Studio as MCP server**. Guide: [Roblox MCP](https://create.roblox.com/docs/studio/mcp).
 
-### 6. Ligar o Claude ao Roblox Studio (opcional)
-No Studio: Assistant → **…** → Manage MCP Servers → **Enable Studio as MCP server**, depois em Quick connect ative o Claude. Guia: [Roblox MCP](https://create.roblox.com/docs/studio/mcp).
+</details>
 
-## Como usar
+## Files
 
-**Não tem a imagem?** Peça ao Claude: *"Quero o prompt para criar a imagem"*. Ele pergunta se é personagem ou objeto e manda o prompt com todos os ângulos ([ver os prompts](docs/prompt-imagem.md)).
-
-1. Prepare uma **folha de referência**: o personagem de frente, lado, costas e 3/4, com a paleta de cores, funciona melhor.
-2. Abra o Blender e conecte.
-3. Abra a pasta do repositório no Claude Code, anexe a folha e peça:
-
-> Crie o personagem <nome> no estilo low poly, seguindo COMO_CRIAR_PERSONAGEM.md. Separe em peças por cor e me mostre renders de conferência antes de exportar.
-
-Também dá para chamar a skill direto com `/blender-creature`.
-
-## Arquivos
-
-| Arquivo | O que tem |
+| File | What it has |
 |---|---|
-| `COMO_CRIAR_PERSONAGEM.md` | o passo a passo |
-| `estilos/` | low poly e molde para estilo novo |
-| `docs/` | erros a evitar, Roblox Studio, exemplos |
-| `scripts/` | ferramentas e exemplos |
-| `skill/` | a skill do Claude |
+| `HOW_TO_CREATE_A_CHARACTER.md` | the step-by-step guide Claude follows |
+| `docs/reference-image-prompts.md` | the two base prompts (character and object) |
+| `styles/` | style guides (low poly included) and a template for new ones |
+| `docs/` | pitfalls, Roblox Studio, code examples |
+| `scripts/` | tools and examples |
+| `skill/` | the Claude skill |
 
-## Segurança
+## Safety
 
-- São scripts simples em Python e Luau. Pode pedir ao Claude para explicar antes de rodar.
-- A skill trabalha só na coleção `COL_<Nome>` e não mexe no resto da cena do Blender.
-- A geração 3D roda no seu computador.
+- The scripts are plain Python and Luau. You can ask Claude to explain them before running.
+- The skill only works inside the `COL_<Name>` collection and leaves the rest of your Blender scene alone.
+- The 3D generation runs on your own computer.
 
-## Perguntas comuns
+## FAQ
 
-- **Funciona em Mac ou Linux?** Este tutorial é para Windows: o pacote do Hunyuan só existe para ele.
-- **Precisa de placa NVIDIA?** Sim, para a parte da IA.
-- **Dá para animar o personagem?** O processo gera modelos parados. Para quem vai fazer esqueleto, a skill tem o modo `quad` (`clean_topology.py`); confira as peças pequenas depois. Não testamos.
-- **Posso usar no meu jogo?** A skill é MIT. O modelo Hunyuan tem licença própria: leia antes de ganhar dinheiro com o jogo.
+- **Does it work on Mac or Linux?** No. The Hunyuan package is Windows-only.
+- **Do I need an NVIDIA card?** Yes, for the AI step.
+- **Can I animate the result?** The process makes static models. For rigging, the skill has a `quad` mode (`clean_topology.py`); check small parts afterwards. Not tested.
+- **Can I use it in my game?** The skill is MIT. The Hunyuan model has its own license: read it before earning money with a game.
 
-## Créditos
+## Credits
 
-- **Skill e método originais:** UIverse, no repositório [claude-roblox-blender-skill-uiverse](https://github.com/VynoxGames/claude-roblox-blender-skill-uiverse), licença MIT (cópia em `skill/LICENSE`). [Vídeo](https://youtu.be/GpquhIgPq0g) · [Discord](https://discord.com/invite/FtJFz6UGQX)
-- **Geração 3D:** [Hunyuan3D-2](https://github.com/Tencent/Hunyuan3D-2), da Tencent (Tencent Hunyuan Community License).
-- **Pacote para Windows:** [YanWenKun](https://github.com/YanWenKun/Hunyuan3D-2-WinPortable).
-- **Ligação Claude e Blender:** [mcp-for-blender](https://github.com/ahujasid/mcp-for-blender), de ahujasid.
-- **Modelagem:** [Blender](https://www.blender.org).
-- **Guia em português, estilos e melhorias:** [G-antoni8](https://github.com/G-antoni8), feito com o Claude.
+- **Original skill and method:** UIverse, in [claude-roblox-blender-skill-uiverse](https://github.com/VynoxGames/claude-roblox-blender-skill-uiverse), MIT license (copy in `skill/LICENSE`). [Video](https://youtu.be/GpquhIgPq0g) · [Discord](https://discord.com/invite/FtJFz6UGQX)
+- **3D generation:** [Hunyuan3D-2](https://github.com/Tencent/Hunyuan3D-2) by Tencent (Tencent Hunyuan Community License).
+- **Windows package:** [YanWenKun](https://github.com/YanWenKun/Hunyuan3D-2-WinPortable).
+- **Claude–Blender link:** [mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) by ahujasid.
+- **Modeling:** [Blender](https://www.blender.org).
+- **Guide, styles and improvements:** [G-antoni8](https://github.com/G-antoni8), made with Claude.

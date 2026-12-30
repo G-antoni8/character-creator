@@ -1,11 +1,11 @@
-# Levar o personagem para o Roblox Studio
+# Taking the model into Roblox Studio
 
-Só depois do OK da pessoa.
+Only after the person's OK.
 
-1. Upload do FBX de `modelos/<nome>/export` (`open_cloud_invoke /assets/v1/assets`) e `insert_asset` (ou File → Import 3D).
-2. Pintar peça por peça pelo nome: SmoothPlastic; metal (latão) = Metal; `TextureID` vazio. Modelo de script: `scripts/colorir_cavalheiro.luau`.
-3. Ancorar, virar a frente para o lado certo, pés no chão.
-4. Criar `HumanoidRootPart` invisível (PrimaryPart).
-5. Conferir as cores com a folha, de perto, e salvar.
+1. Upload the FBX from `models/<name>/export` (`open_cloud_invoke /assets/v1/assets`) and `insert_asset` (or File → Import 3D).
+2. Paint part by part by name: SmoothPlastic; metal (brass) = Metal; empty `TextureID`. Example script: `scripts/paint_parts.luau`.
+3. Anchor, turn the front the right way, feet on the floor.
+4. Create an invisible `HumanoidRootPart` (PrimaryPart).
+5. Check the colors against the sheet, up close, and save.
 
-Cenário, tags e animações são de cada jogo.
+Scenery, tags and animations belong to each game.

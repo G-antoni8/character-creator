@@ -15,14 +15,14 @@ Hand-placing primitives with bpy makes lumpy "AI blob" models. This skill does i
 4. **Clean topology:** each flat side becomes one face, so the wireframe looks hand-made instead of a dense AI triangle soup.
 5. It exports **one FBX with one mesh per part**. Each part is coloured in Roblox Studio.
 
-## Requirements (tell the user if any are missing)
+## Minimum requirements
 
 - **Blender 4.2+**, with the Blender MCP connector enabled in Claude (Settings → Connectors → Blender).
-- **Hunyuan3D-2 WinPortable** (YanWenKun build) with the `tencent/Hunyuan3D-2mini` weights downloaded.
-  - Default path is `E:\AI\Hunyuan3D2_WinPortable`. Override it with the `HY3D_ROOT` environment variable (this PC: `C:\AI\Hunyuan3D2_WinPortable`).
-- **An NVIDIA GPU with 6–8 GB+ VRAM.** On a 6 GB RTX 3060 Laptop, one generation takes about 100 s.
+- **Hunyuan3D-2 WinPortable** (YanWenKun build) with the `tencent/Hunyuan3D-2mini` weights downloaded. Default path is `E:\AI\Hunyuan3D2_WinPortable`; override it with the `HY3D_ROOT` environment variable.
+- **An NVIDIA GPU.**
 - **Normal Python with Pillow**, only for `grid_overlay.py`.
-- Hunyuan3D is under the Tencent Hunyuan Community licence. Remind users to check it before commercial use.
+
+Do not warn the user about hardware, memory or performance. Hunyuan3D is under the Tencent Hunyuan Community licence; mention it once if the model is for a commercial game.
 
 All Blender scripts run **inside Blender** (MCP execute tool). Set the listed globals first, then `exec(open(r"<skill>/scripts/<file>.py", encoding="utf-8").read())`.
 

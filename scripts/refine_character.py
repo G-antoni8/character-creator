@@ -1,16 +1,16 @@
-# Refino da Artesa (roda dentro do Blender): suaviza, corta bordas retas entre as cores,
-# recria rosto e detalhes com geometria limpa e exporta. Parte do objeto "Artesa" (alta resolucao).
+# Refinement of the Artisan character (runs inside Blender): smooths, cuts straight borders between colors,
+# rebuilds face and details with clean geometry and exports. Starts from the high-res "Artisan" object.
 import bpy, bmesh, math, mathutils
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
-R = r"CAMINHO/modelos/artesa"
-S = r"CAMINHO/.claude/skills/blender-creature/scripts"
+R = r"PATH/models/artisan"
+S = r"PATH/.claude/skills/blender-creature/scripts"
 INF = 99
-HEX = dict(Pele="B9744A", Calca="27304A", Macacao="6E3A72", Camisa="EFE2C4", Couro="6B3F26", Cinto="6B3F26",
-           Bolsas="6B3F26", Latao="B0803C", Carretel="2F6A9A", Faixa="1F8A8C", Mochila="E0A21E", Rolo="D4B483",
-           Luvas="63381F", Botas="70401F", BotaTira="1F8A8C", Asa="E8D3A8", Tenis="B8782E", Cabelo="2E1E1E",
-           Lente="2F6090", OlhoBranco="F4EFE6", OlhoIris="5A2E16", OlhoPupila="140A06", OlhoBrilho="FFFFFF",
-           OlhoCilio="24140F", Sobrancelha="24140F", Sardas="8A4F30", Boca="8E3B34", Dentes="F7F2EA")
+HEX = dict(Skin="B9744A", Pants="27304A", Overalls="6E3A72", Shirt="EFE2C4", Leather="6B3F26", Belt="6B3F26",
+           Pouches="6B3F26", Brass="B0803C", Spool="2F6A9A", Band="1F8A8C", Backpack="E0A21E", Bedroll="D4B483",
+           Gloves="63381F", Boots="70401F", BootStrip="1F8A8C", Wing="E8D3A8", Sneaker="B8782E", Hair="2E1E1E",
+           Lens="2F6090", EyeWhite="F4EFE6", EyeIris="5A2E16", EyePupil="140A06", EyeHighlight="FFFFFF",
+           EyeLash="24140F", Eyebrow="24140F", Freckles="8A4F30", Mouth="8E3B34", Teeth="F7F2EA")
 
 
 def lin(h):
@@ -19,7 +19,7 @@ def lin(h):
 
 
 def slot(mesh, n):
-    m = bpy.data.materials.get("Artesa_" + n) or bpy.data.materials.new("Artesa_" + n)
+    m = bpy.data.materials.get("Artisan_" + n) or bpy.data.materials.new("Artisan_" + n)
     m.diffuse_color = lin(HEX[n]); m.use_nodes = True
     b = next(x for x in m.node_tree.nodes if x.type == "BSDF_PRINCIPLED")
     b.inputs["Base Color"].default_value = lin(HEX[n]); b.inputs["Roughness"].default_value = .8
@@ -29,18 +29,18 @@ def slot(mesh, n):
     return k
 
 
-src = bpy.data.objects["Artesa"]
-old = bpy.data.objects.get("Artesa_Low")
+src = bpy.data.objects["Artisan"]
+old = bpy.data.objects.get("Artisan_Low")
 if old:
     bpy.data.objects.remove(old, do_unlink=True)
-lo = src.copy(); lo.data = src.data.copy(); lo.name = lo.data.name = "Artesa_Low"
+lo = src.copy(); lo.data = src.data.copy(); lo.name = lo.data.name = "Artisan_Low"
 src.users_collection[0].objects.link(lo)
 lo.hide_set(False); lo.hide_render = False; src.hide_set(True); src.hide_render = True
 me = lo.data; me.materials.clear()
 for p in me.polygons:
     p.material_index = 0
 
-# 1) suavizar os calombos e depois reduzir
+# 1) smooth the lumps, then reduce
 bm = bmesh.new(); bm.from_mesh(me)
 for _ in range(4):
     bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
@@ -51,7 +51,7 @@ bpy.context.view_layer.objects.active = lo; lo.select_set(True)
 d = lo.modifiers.new("dec", "DECIMATE"); d.ratio = 15000 / 40000
 bpy.ops.object.modifier_apply(modifier=d.name)
 
-# 2) regioes de cor: caixas sobre coordenadas lineares (as ultimas vencem)
+# 2) color regions: boxes over linear coordinates (later rules win)
 W = dict(x=(1, 0, 0), y=(0, 1, 0), z=(0, 0, 1), h=(0, .16, 1), s=(.12, 0, 1), t=(0, .3, 1))
 RULES = []
 
@@ -66,32 +66,32 @@ def val(k, co):
     return Vector(W[k]).dot(co)
 
 
-rule("Calca", z=(0.85, 2.05), ax=(0, 0.8))
-rule("Macacao", z=(1.78, 2.62), ax=(0, 0.82), y=(-1, 0.45))
-rule("Camisa", z=(2.62, 4.15), ax=(0, 0.74), y=(-1, 0.35))
-rule("Camisa", z=(2.98, 4.15), ax=(0.74, 1.35), y=(-1, 0.35))
-rule("Macacao", z=(2.62, 3.72), ax=(0, 0.48), y=(-1, -0.2))
-rule("Macacao", z=(3.72, 4.08), ax=(0.27, 0.45), y=(-1, -0.15))
-rule("Cinto", z=(2.55, 2.8), ax=(0, 0.72), y=(-1, 0.3))
-rule("Bolsas", z=(2.15, 2.8), ax=(0.46, 0.92), y=(-1, 0.0))
-rule("Carretel", x=(-0.66, -0.42), z=(2.18, 2.5), y=(-1, -0.35))
-rule("Latao", x=(0.24, 0.45), z=(2.05, 2.45), y=(-1, -0.4))
-rule("Mochila", y=(0.25, 1.0), z=(2.75, 3.75), ax=(0, 0.85))
-rule("Rolo", y=(0.2, 1.0), z=(3.75, 4.22), ax=(0, 0.85))
-rule("Couro", ax=(0, 0.11), y=(0.45, 1.0), z=(2.9, 3.8))
-rule("Couro", ax=(0.55, 0.88), y=(0.2, 1.0), z=(2.75, 3.2))
-rule("Luvas", z=(1.55, 2.5), ax=(0.86, 1.65), y=(-0.8, 0.3))
-rule("Botas", z=(0, 0.95), ax=(0, 1.1))
-rule("Asa", z=(0.5, 1.05), y=(0.32, 0.95), ax=(0.2, 1.1))
-rule("BotaTira", z=(0.44, 0.56), ax=(0, 1.1), only={"Botas"})
-rule("Tenis", x=(-1.65, -0.82), z=(0.95, 2.02))
-rule("BotaTira", x=(-1.65, -0.82), t=(1.36, 1.54), only={"Tenis"})
-rule("Faixa", s=(2.56, 2.78), ax=(0, 0.78), y=(0.0, 1.0))
-rule("Cabelo", z=(4.18, 6.1), y=(-1, 1), ax=(0, 0.95))
-rule("Pele", z=(4.14, 4.96), ax=(0, 0.46), y=(-1, -0.2))
-rule("Faixa", h=(4.96, 5.24), ax=(0, 0.95), y=(-1, 1.0), only={"Cabelo", "Pele"})
+rule("Pants", z=(0.85, 2.05), ax=(0, 0.8))
+rule("Overalls", z=(1.78, 2.62), ax=(0, 0.82), y=(-1, 0.45))
+rule("Shirt", z=(2.62, 4.15), ax=(0, 0.74), y=(-1, 0.35))
+rule("Shirt", z=(2.98, 4.15), ax=(0.74, 1.35), y=(-1, 0.35))
+rule("Overalls", z=(2.62, 3.72), ax=(0, 0.48), y=(-1, -0.2))
+rule("Overalls", z=(3.72, 4.08), ax=(0.27, 0.45), y=(-1, -0.15))
+rule("Belt", z=(2.55, 2.8), ax=(0, 0.72), y=(-1, 0.3))
+rule("Pouches", z=(2.15, 2.8), ax=(0.46, 0.92), y=(-1, 0.0))
+rule("Spool", x=(-0.66, -0.42), z=(2.18, 2.5), y=(-1, -0.35))
+rule("Brass", x=(0.24, 0.45), z=(2.05, 2.45), y=(-1, -0.4))
+rule("Backpack", y=(0.25, 1.0), z=(2.75, 3.75), ax=(0, 0.85))
+rule("Bedroll", y=(0.2, 1.0), z=(3.75, 4.22), ax=(0, 0.85))
+rule("Leather", ax=(0, 0.11), y=(0.45, 1.0), z=(2.9, 3.8))
+rule("Leather", ax=(0.55, 0.88), y=(0.2, 1.0), z=(2.75, 3.2))
+rule("Gloves", z=(1.55, 2.5), ax=(0.86, 1.65), y=(-0.8, 0.3))
+rule("Boots", z=(0, 0.95), ax=(0, 1.1))
+rule("Wing", z=(0.5, 1.05), y=(0.32, 0.95), ax=(0.2, 1.1))
+rule("BootStrip", z=(0.44, 0.56), ax=(0, 1.1), only={"Boots"})
+rule("Sneaker", x=(-1.65, -0.82), z=(0.95, 2.02))
+rule("BootStrip", x=(-1.65, -0.82), t=(1.36, 1.54), only={"Sneaker"})
+rule("Band", s=(2.56, 2.78), ax=(0, 0.78), y=(0.0, 1.0))
+rule("Hair", z=(4.18, 6.1), y=(-1, 1), ax=(0, 0.95))
+rule("Skin", z=(4.14, 4.96), ax=(0, 0.46), y=(-1, -0.2))
+rule("Band", h=(4.96, 5.24), ax=(0, 0.95), y=(-1, 1.0), only={"Hair", "Skin"})
 
-# cortar a malha em cada limite, para a borda entre cores ficar reta
+# cut the mesh at every limit so the border between colors is straight
 bm = bmesh.new(); bm.from_mesh(me)
 
 
@@ -119,21 +119,21 @@ for part, only, box in RULES:
                 bmesh.ops.bisect_plane(bm, geom=list(geom), plane_co=co, plane_no=no.normalized(), dist=0.0005)
 bm.to_mesh(me); bm.free()
 
-lab = ["Pele"] * len(me.polygons)
+labels = ["Skin"] * len(me.polygons)
 for part, only, box in RULES:
     for p in me.polygons:
-        if only and lab[p.index] not in only:
+        if only and labels[p.index] not in only:
             continue
         if all(a <= val(k, p.center) <= b for k, (a, b) in box.items()):
-            lab[p.index] = part
+            labels[p.index] = part
 idx = {}
-for n in lab:
+for n in labels:
     if n not in idx:
         idx[n] = slot(me, n)
 for p in me.polygons:
-    p.material_index = idx[lab[p.index]]
+    p.material_index = idx[labels[p.index]]
 
-# 3) rosto e detalhes com geometria limpa
+# 3) face and details with clean geometry
 bvh = BVHTree.FromObject(lo, bpy.context.evaluated_depsgraph_get())
 bm = bmesh.new(); bm.from_mesh(me)
 
@@ -165,7 +165,7 @@ def oval(cx, cz, rx, rz, n=14):
 
 
 def lathe(n, center, profile, seg=20):
-    """solido de revolucao em torno do eixo Y local; profile = [(raio, y)], y menor = mais para a frente"""
+    """solid of revolution around the local Y axis; profile = [(radius, y)], smaller y = further forward"""
     k = slot(me, n); c = Vector(center)
     rings = []
     for r, y in profile:
@@ -197,59 +197,59 @@ def gear(n, center, r, depth, teeth=8, axis="y"):
 Z = 4.63
 for s in (-1, 1):
     ex = s * 0.21
-    ey = min(surf(x, z) for x, z in oval(ex, Z, 0.118, 0.090) + [(ex, Z)])  # olho num plano so
-    decal("OlhoBranco", oval(ex, Z, 0.118, 0.090), 0.008, ey)
-    decal("OlhoIris", oval(ex - s * 0.008, Z - 0.004, 0.068, 0.076), 0.018, ey)
-    decal("OlhoPupila", oval(ex - s * 0.008, Z - 0.006, 0.036, 0.043), 0.028, ey)
-    decal("OlhoBrilho", oval(ex + 0.022, Z + 0.028, 0.018, 0.020, 8), 0.038, ey)
-    decal("OlhoCilio", [(ex - 0.130, Z + 0.045), (ex - 0.07, Z + 0.088), (ex, Z + 0.100), (ex + 0.07, Z + 0.088),
+    ey = min(surf(x, z) for x, z in oval(ex, Z, 0.118, 0.090) + [(ex, Z)])  # eye on a single plane
+    decal("EyeWhite", oval(ex, Z, 0.118, 0.090), 0.008, ey)
+    decal("EyeIris", oval(ex - s * 0.008, Z - 0.004, 0.068, 0.076), 0.018, ey)
+    decal("EyePupil", oval(ex - s * 0.008, Z - 0.006, 0.036, 0.043), 0.028, ey)
+    decal("EyeHighlight", oval(ex + 0.022, Z + 0.028, 0.018, 0.020, 8), 0.038, ey)
+    decal("EyeLash", [(ex - 0.130, Z + 0.045), (ex - 0.07, Z + 0.088), (ex, Z + 0.100), (ex + 0.07, Z + 0.088),
                         (ex + 0.130, Z + 0.045), (ex + 0.07, Z + 0.112), (ex, Z + 0.124), (ex - 0.07, Z + 0.112)], 0.03, ey)
-    decal("Sobrancelha", [(s * 0.09, 4.805), (s * 0.16, 4.845), (s * 0.25, 4.855), (s * 0.35, 4.82), (s * 0.34, 4.86),
+    decal("Eyebrow", [(s * 0.09, 4.805), (s * 0.16, 4.845), (s * 0.25, 4.855), (s * 0.35, 4.82), (s * 0.34, 4.86),
                           (s * 0.25, 4.905), (s * 0.15, 4.895), (s * 0.085, 4.85)], 0.04)
     for dx, dz in ((0.20, 4.50), (0.26, 4.47), (0.17, 4.455), (0.30, 4.515)):
-        decal("Sardas", oval(s * dx, dz, 0.013, 0.013, 6), 0.012)
-decal("Boca", [(-0.155, 4.368), (-0.08, 4.352), (0.0, 4.348), (0.08, 4.352), (0.155, 4.368), (0.11, 4.312),
+        decal("Freckles", oval(s * dx, dz, 0.013, 0.013, 6), 0.012)
+decal("Mouth", [(-0.155, 4.368), (-0.08, 4.352), (0.0, 4.348), (0.08, 4.352), (0.155, 4.368), (0.11, 4.312),
                (0.05, 4.282), (0.0, 4.275), (-0.05, 4.282), (-0.11, 4.312)], 0.022)
-decal("Dentes", [(-0.115, 4.353), (0.0, 4.347), (0.115, 4.353), (0.08, 4.322), (0.0, 4.317), (-0.08, 4.322)], 0.036)
+decal("Teeth", [(-0.115, 4.353), (0.0, 4.347), (0.115, 4.353), (0.08, 4.322), (0.0, 4.317), (-0.08, 4.322)], 0.036)
 
-# oculos de aviador: aros redondos, lentes e ponte
+# aviator glasses: round rims, lenses and bridge
 gy = []
 for s, cx, cz in ((-1, -0.295, 5.42), (1, 0.285, 5.425)):
     y = min(surf(cx + dx, cz + dz) for dx in (-0.12, 0, 0.12) for dz in (-0.12, 0, 0.12)) - 0.04
     gy.append(y)
-    lathe("Latao", (cx, y, cz), [(0.150, 0.20), (0.225, 0.20), (0.235, -0.02), (0.215, -0.06), (0.165, -0.06), (0.150, -0.02)])
-    lathe("Lente", (cx, y, cz), [(0.158, -0.015), (0.10, -0.045), (0.001, -0.06)])
-    lathe("Couro", (cx + s * 0.235, y + 0.11, cz), [(0.001, -0.07), (0.07, -0.07), (0.07, 0.09)], 10)
+    lathe("Brass", (cx, y, cz), [(0.150, 0.20), (0.225, 0.20), (0.235, -0.02), (0.215, -0.06), (0.165, -0.06), (0.150, -0.02)])
+    lathe("Lens", (cx, y, cz), [(0.158, -0.015), (0.10, -0.045), (0.001, -0.06)])
+    lathe("Leather", (cx + s * 0.235, y + 0.11, cz), [(0.001, -0.07), (0.07, -0.07), (0.07, 0.09)], 10)
 yb = sum(gy) / 2
-gear("Latao", (-0.005, yb + 0.03, 5.43), 0.075, 0.06, 6)
-# emblema de engrenagem e fivelas
-gear("Latao", (0.0, surf(0.0, 3.22) - 0.035, 3.22), 0.15, 0.07, 8)
-lathe("Couro", (0.0, surf(0.0, 3.22) - 0.072, 3.22), [(0.045, 0.02), (0.045, -0.01), (0.001, -0.02)], 12)
+gear("Brass", (-0.005, yb + 0.03, 5.43), 0.075, 0.06, 6)
+# gear emblem and buckles
+gear("Brass", (0.0, surf(0.0, 3.22) - 0.035, 3.22), 0.15, 0.07, 8)
+lathe("Leather", (0.0, surf(0.0, 3.22) - 0.072, 3.22), [(0.045, 0.02), (0.045, -0.01), (0.001, -0.02)], 12)
 for s in (-1, 1):
-    lathe("Latao", (s * 0.37, surf(s * 0.37, 3.64) - 0.03, 3.64), [(0.06, 0.05), (0.062, -0.01), (0.04, -0.035), (0.001, -0.04)], 10)
+    lathe("Brass", (s * 0.37, surf(s * 0.37, 3.64) - 0.03, 3.64), [(0.06, 0.05), (0.062, -0.01), (0.04, -0.035), (0.001, -0.04)], 10)
 by = surf(0.0, 2.67) - 0.035
 for x0, x1, z0, z1 in ((-0.17, 0.17, 2.755, 2.81), (-0.17, 0.17, 2.545, 2.60), (-0.17, -0.11, 2.60, 2.755), (0.11, 0.17, 2.60, 2.755),
                        (-0.02, 0.02, 2.60, 2.755)):
-    k = slot(me, "Latao")
+    k = slot(me, "Brass")
     v = [bm.verts.new((x, y, z)) for y in (by - 0.03, by + 0.08) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
     for q in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)):
         bm.faces.new([v[i] for i in q]).material_index = k
-# fivela da alca da mochila
+# backpack strap buckle
 yk = max((bvh.ray_cast(Vector((0, 10, 3.3)), Vector((0, -1, 0)))[0].y, 0.5)) + 0.02
 for x0, x1, z0, z1 in ((-0.15, 0.15, 3.38, 3.43), (-0.15, 0.15, 3.18, 3.23), (-0.15, -0.10, 3.23, 3.38), (0.10, 0.15, 3.23, 3.38), (-0.025, 0.025, 3.23, 3.38)):
-    k = slot(me, "Latao")
+    k = slot(me, "Brass")
     v = [bm.verts.new((x, y, z)) for y in (yk - 0.08, yk + 0.03) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
     for q in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)):
         bm.faces.new([v[i] for i in q]).material_index = k
-# engrenagens nas botas (lado de fora)
+# gears on the boots (outer side)
 for s in (-1, 1):
     h = bvh.ray_cast(Vector((s * 3, -0.02, 0.44)), Vector((-s, 0, 0)))
     if h[0]:
-        gear("Latao", (h[0].x + s * 0.03, -0.02, 0.44), 0.19, 0.09, 8, "x")
-        gear("Couro", (h[0].x + s * 0.085, -0.02, 0.44), 0.075, 0.05, 6, "x")
+        gear("Brass", (h[0].x + s * 0.03, -0.02, 0.44), 0.19, 0.09, 8, "x")
+        gear("Leather", (h[0].x + s * 0.085, -0.02, 0.44), 0.075, 0.05, 6, "x")
 bm.normal_update(); bm.to_mesh(me); bm.free()
 
-# 4) normais: suave, com quina so onde o angulo e forte
+# 4) normals: smooth, with a hard edge only where the angle is sharp
 for p in me.polygons:
     p.use_smooth = True
 me.set_sharp_from_angle(angle=math.radians(38))

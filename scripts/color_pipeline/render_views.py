@@ -3,7 +3,7 @@ sc=bpy.context.scene; ob=bpy.data.objects[OBJ]
 prev=(sc.render.engine, sc.render.resolution_x, sc.render.resolution_y, sc.render.filepath, sc.camera)
 hid={o.name:o.hide_render for o in sc.objects}
 vis_prev=ob.hide_get()
-for o in sc.objects: o.hide_render = o.name not in SHOWL
+for o in sc.objects: o.hide_render = o.name not in SHOW_LIST
 cam_d=bpy.data.cameras.new("TmpCam"); cam=bpy.data.objects.new("TmpCam",cam_d); sc.collection.objects.link(cam)
 cam_d.type='ORTHO'; cam_d.ortho_scale=SCALE
 sc.camera=cam; sc.render.engine="BLENDER_WORKBENCH"; sh=sc.display.shading
@@ -14,7 +14,7 @@ tgt=mathutils.Vector(TGT)
 for nm,d in VIEWS:
     dv=mathutils.Vector(d).normalized(); cam.location=tgt+dv*8
     cam.rotation_euler=(-dv).to_track_quat('-Z','Y').to_euler()
-    sc.render.filepath=OUTDIR+"\\"+PREFIX+nm+".png"
+    sc.render.filepath=OUT_DIR+"\\"+PREFIX+nm+".png"
     bpy.ops.render.render(write_still=True)
 (sc.render.engine, sc.render.resolution_x, sc.render.resolution_y, sc.render.filepath, sc.camera)=prev
 (sh.light, sh.color_type, sh.show_cavity, sh.show_shadows)=sp

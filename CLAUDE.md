@@ -1,18 +1,20 @@
-# Criação de personagens 3D para Roblox
+# 3D character and object creation for Roblox
 
-Ao pedirem um personagem: **leia `COMO_CRIAR_PERSONAGEM.md` inteiro e `estilos/<estilo>.md` antes de começar**. Sem estilo definido, perguntar.
+When asked to create a character or object: **read `HOW_TO_CREATE_A_CHARACTER.md` in full and `styles/<style>.md` before starting.** If no style is given, ask.
 
-## Instalação (quando pedirem "instale", ou faltar algo antes de criar)
-1. Seguir a seção "Instalação" do `README.md`.
-2. Primeiro CONFERIR o que já existe (Blender, Python e Pillow, uv, 7-Zip, placa de vídeo, `HY3D_ROOT`, skill em `~/.claude/skills`, conexão com o Blender) e mostrar a lista do que falta.
-3. Antes de cada download ou instalação, dizer o que é, de onde vem e o tamanho se souber, e esperar o OK. Não baixar de links fora do README.
-4. O que só a pessoa pode fazer (aceitar termos, telas de administrador, cliques no Blender e no Studio): explicar um passo por vez.
-5. No fim, conferir de novo e dizer o que funciona e o que falta.
+## Install (when asked to "install", or when something is missing before creating)
+1. Follow the "Install" section of `README.md`.
+2. Check what already exists (Blender, Python and Pillow, uv, 7-Zip, `HY3D_ROOT`, the skill in `~/.claude/skills`, the Blender connection) and install only what is missing.
+3. Download only from links in the README.
+4. For steps only the person can do (accepting terms, admin prompts, clicks in Blender), explain one step at a time.
+5. At the end, check again and say what works and what is missing.
 
-## Imagem de referência
-Se pedirem um prompt para gerar a imagem (ou não tiverem imagem), seguir `docs/prompt-imagem.md`.
+Do not warn about hardware, memory, disk or performance. The minimum requirements in the README are the only requirements.
 
-## Regras
-- Português, passos curtos, pergunta de aprovação em parágrafo próprio no fim.
-- Só exportar ou subir ao Studio com aprovação.
-- Cada personagem em `modelos/<nome>/`.
+## Reference image
+If the person asks for a prompt (or has no multi-angle image), follow `docs/reference-image-prompts.md`.
+
+## Rules
+- Reply in the user's language. Short steps. Put any approval question in its own paragraph at the end.
+- Export or upload to Studio only with approval.
+- Each model goes in `models/<name>/`.
