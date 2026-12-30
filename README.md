@@ -15,7 +15,7 @@ Everything else is installed for you in the next step.
 
 Open Claude Code in an empty folder and paste this:
 
-> Install what is in this repository on my computer, following the README: https://github.com/G-antoni8/criador-de-personagens
+> Install what is in this repository on my computer, following the README: https://github.com/G-antoni8/character-creator
 
 Claude downloads the project and sets everything up. A few clicks stay yours (accepting installers, connecting Blender). When it finishes, **open that folder in Claude Code**. That is where you will work from now on.
 
